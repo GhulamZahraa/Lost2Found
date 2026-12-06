@@ -4,12 +4,18 @@ const AppContext = createContext();
 
 export const useApp = () => useContext(AppContext);
 
-// Email se sirf Campus aur Role nikalne ka helper (Roll number extract nahi hoga)
+// .env se Admin credentials load ho rahe hain (GitHub par expose nahi honge)
+export const ADMIN_EMAIL = (
+  process.env.EXPO_PUBLIC_ADMIN_EMAIL || ""
+).trim().toLowerCase();
+
+export const ADMIN_PASSWORD = process.env.EXPO_PUBLIC_ADMIN_PASSWORD || "";
+
 export const parsePucitEmail = (email) => {
   const cleanEmail = email.trim().toLowerCase();
 
-  // Admin check (example admin email)
-  if (cleanEmail === "admin@pucit.edu.pk") {
+  // Seeded Admin check (from .env)
+  if (ADMIN_EMAIL && cleanEmail === ADMIN_EMAIL) {
     return { valid: true, role: "admin", campus: "All Campuses" };
   }
 
@@ -34,20 +40,23 @@ export const parsePucitEmail = (email) => {
 };
 
 export const AppProvider = ({ children }) => {
-  // Currently logged-in user (null jab tak login na ho)
   const [currentUser, setCurrentUser] = useState(null);
 
-  // Registered users list (unique username aur suspension check ke liye)
+  // Registered users list (Admin pre-seeded via .env & permanently hidden)
   const [users, setUsers] = useState([
-    {
-      email: "admin@pucit.edu.pk",
-      username: "pucit_admin",
-      role: "admin",
-      campus: "All Campuses",
-      dept: "Administration",
-      isPrivate: false,
-      isSuspended: false,
-    },
+    ...(ADMIN_EMAIL
+      ? [
+          {
+            email: ADMIN_EMAIL,
+            username: "zahra_admin",
+            role: "admin",
+            campus: "All Campuses",
+            dept: "Administration",
+            isPrivate: true,
+            isSuspended: false,
+          },
+        ]
+      : []),
     {
       email: "bcsf24m012@pucit.edu.pk",
       username: "ali_codes",
@@ -72,7 +81,7 @@ export const AppProvider = ({ children }) => {
   const [posts, setPosts] = useState([
     {
       id: "101",
-      type: "Found", // 'Lost' | 'Found'
+      type: "Found",
       title: "Black Casio Wrist Watch",
       category: "Watch",
       description: "Found near the front desk after Data Structures lecture.",
@@ -94,7 +103,7 @@ export const AppProvider = ({ children }) => {
       location: "Room 12, Academic Block",
       campus: "New Campus",
       dateTime: "2026-12-05 02:15 PM",
-      image: null, // Lost mein image optional hai
+      image: null,
       authorUsername: "sara_dev",
       authorEmail: "bsef24a518@pucit.edu.pk",
       isResolved: false,
@@ -112,11 +121,11 @@ export const AppProvider = ({ children }) => {
         "https://images.unsplash.com/photo-1582139329536-e7284fece509?w=600",
       authorUsername: "ali_codes",
       authorEmail: "bcsf24m012@pucit.edu.pk",
-      isResolved: true, // Green tick example
+      isResolved: true,
     },
   ]);
 
-  // Item-based chat messages: { [postId]: [{ id, sender, text, time }] }
+  // Item-based chat messages
   const [chats, setChats] = useState({
     101: [
       {
@@ -128,7 +137,6 @@ export const AppProvider = ({ children }) => {
     ],
   });
 
-  // Actions
   const addPost = (newPost) => {
     setPosts((prev) => [
       { id: Date.now().toString(), isResolved: false, ...newPost },
@@ -138,7 +146,7 @@ export const AppProvider = ({ children }) => {
 
   const markPostResolved = (postId) => {
     setPosts((prev) =>
-      prev.map((p) => (p.id === postId ? { ...p, isResolved: true } : p)),
+      prev.map((p) => (p.id === postId ? { ...p, isResolved: true } : p))
     );
   };
 
@@ -167,8 +175,8 @@ export const AppProvider = ({ children }) => {
   const toggleSuspendUser = (email) => {
     setUsers((prev) =>
       prev.map((u) =>
-        u.email === email ? { ...u, isSuspended: !u.isSuspended } : u,
-      ),
+        u.email === email ? { ...u, isSuspended: !u.isSuspended } : u
+      )
     );
   };
 
@@ -177,7 +185,7 @@ export const AppProvider = ({ children }) => {
     const updated = { ...currentUser, isPrivate: !currentUser.isPrivate };
     setCurrentUser(updated);
     setUsers((prev) =>
-      prev.map((u) => (u.email === updated.email ? updated : u)),
+      prev.map((u) => (u.email === updated.email ? updated : u))
     );
   };
 
