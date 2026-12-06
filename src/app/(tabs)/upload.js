@@ -1,40 +1,48 @@
-import React, { useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  Image,
-  ScrollView,
-  StyleSheet,
-  Alert,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
-import { Ionicons } from '@expo/vector-icons';
-import { useApp } from '../../context/AppContext';
+    Alert,
+    Image,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from "react-native";
+import { useApp } from "../../context/AppContext";
 
-const CATEGORIES = ['Watch', 'Wallet', 'Keys', 'Electronics', 'ID Card', 'Books', 'Other'];
-const CAMPUSES = ['Old Campus', 'New Campus'];
+const CATEGORIES = [
+  "Watch",
+  "Wallet",
+  "Keys",
+  "Electronics",
+  "ID Card",
+  "Books",
+  "Other",
+];
+const CAMPUSES = ["Old Campus", "New Campus"];
 
 export default function UploadScreen() {
   const router = useRouter();
   const { currentUser, addPost } = useApp();
 
-  const [postType, setPostType] = useState('Found'); // 'Found' | 'Lost'
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Watch');
+  const [postType, setPostType] = useState("Found"); // 'Found' | 'Lost'
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Watch");
   const [campus, setCampus] = useState(
-    currentUser?.campus === 'New Campus' ? 'New Campus' : 'Old Campus'
+    currentUser?.campus === "New Campus" ? "New Campus" : "Old Campus",
   );
-  const [location, setLocation] = useState(''); // Where lost / Where found
-  const [dateTime, setDateTime] = useState('2026-12-06 09:45 AM'); // When lost / When found
-  const [description, setDescription] = useState('');
+  const [location, setLocation] = useState("");
+  const [dateTime, setDateTime] = useState("");
+  const [description, setDescription] = useState("");
   const [imageUri, setImageUri] = useState(null);
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
+      mediaTypes: ["images"],
       allowsEditing: true,
       quality: 0.7,
     });
@@ -47,17 +55,17 @@ export default function UploadScreen() {
   const handleSubmit = () => {
     if (!title.trim() || !location.trim() || !dateTime.trim()) {
       Alert.alert(
-        'Missing Details',
-        `Please enter item title, where ${postType.toLowerCase()}, and when ${postType.toLowerCase()}.`
+        "Missing Details",
+        `Please enter item title, where ${postType.toLowerCase()}, and when ${postType.toLowerCase()}.`,
       );
       return;
     }
 
     // Rule: Found item mein image MUST hai, Lost mein optional
-    if (postType === 'Found' && !imageUri) {
+    if (postType === "Found" && !imageUri) {
       Alert.alert(
-        'Image Required',
-        'For Found items, uploading a clear photo is mandatory so the owner can verify it.'
+        "Image Required",
+        "For Found items, uploading a clear photo is mandatory so the owner can verify it.",
       );
       return;
     }
@@ -69,20 +77,20 @@ export default function UploadScreen() {
       campus,
       location: location.trim(),
       dateTime: dateTime.trim(),
-      description: description.trim() || 'No additional description provided.',
+      description: description.trim() || "No additional description provided.",
       image: imageUri,
-      authorUsername: currentUser?.username || 'anonymous',
-      authorEmail: currentUser?.email || '',
+      authorUsername: currentUser?.username || "anonymous",
+      authorEmail: currentUser?.email || "",
     });
 
-    // Reset form
-    setTitle('');
-    setLocation('');
-    setDescription('');
+    setTitle("");
+    setLocation("");
+    setDateTime("");
+    setDescription("");
     setImageUri(null);
 
-    Alert.alert('Posted!', `Your ${postType} report is now live on the feed.`);
-    router.push('/(tabs)');
+    Alert.alert("Posted!", `Your ${postType} report is now live on the feed.`);
+    router.push("/(tabs)");
   };
 
   return (
@@ -97,14 +105,14 @@ export default function UploadScreen() {
         <Pressable
           style={[
             styles.toggleBtn,
-            postType === 'Found' && styles.toggleFoundActive,
+            postType === "Found" && styles.toggleFoundActive,
           ]}
-          onPress={() => setPostType('Found')}
+          onPress={() => setPostType("Found")}
         >
           <Text
             style={[
               styles.toggleText,
-              postType === 'Found' && styles.toggleTextActive,
+              postType === "Found" && styles.toggleTextActive,
             ]}
           >
             I Found Something
@@ -114,14 +122,14 @@ export default function UploadScreen() {
         <Pressable
           style={[
             styles.toggleBtn,
-            postType === 'Lost' && styles.toggleLostActive,
+            postType === "Lost" && styles.toggleLostActive,
           ]}
-          onPress={() => setPostType('Lost')}
+          onPress={() => setPostType("Lost")}
         >
           <Text
             style={[
               styles.toggleText,
-              postType === 'Lost' && styles.toggleTextActive,
+              postType === "Lost" && styles.toggleTextActive,
             ]}
           >
             I Lost Something
@@ -132,7 +140,7 @@ export default function UploadScreen() {
       {/* Image Upload Section */}
       <View style={styles.card}>
         <Text style={styles.label}>
-          Item Photo ({postType === 'Found' ? 'Required *' : 'Optional'})
+          Item Photo ({postType === "Found" ? "Required *" : "Optional"})
         </Text>
 
         {imageUri ? (
@@ -150,17 +158,6 @@ export default function UploadScreen() {
             <Pressable style={styles.pickBtn} onPress={pickImage}>
               <Ionicons name="image-outline" size={22} color="#1E40AF" />
               <Text style={styles.pickBtnText}>Choose from Gallery</Text>
-            </Pressable>
-
-            {/* Quick demo sample image for testing without gallery */}
-            <Pressable
-              onPress={() =>
-                setImageUri(
-                  'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=600'
-                )
-              }
-            >
-              <Text style={styles.sampleLink}>Or use demo item photo</Text>
             </Pressable>
           </View>
         )}
@@ -211,7 +208,7 @@ export default function UploadScreen() {
         </View>
 
         <Text style={styles.label}>
-          Where {postType === 'Found' ? 'Found' : 'Lost'}? (Classroom / Spot) *
+          Where {postType === "Found" ? "Found" : "Lost"}? (Classroom / Spot) *
         </Text>
         <TextInput
           style={styles.input}
@@ -221,7 +218,7 @@ export default function UploadScreen() {
         />
 
         <Text style={styles.label}>
-          When {postType === 'Found' ? 'Found' : 'Lost'}? (Date & Time) *
+          When {postType === "Found" ? "Found" : "Lost"}? (Date & Time) *
         </Text>
         <TextInput
           style={styles.input}
@@ -232,7 +229,7 @@ export default function UploadScreen() {
 
         <Text style={styles.label}>Additional Details</Text>
         <TextInput
-          style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
+          style={[styles.input, { height: 80, textAlignVertical: "top" }]}
           placeholder="Any specific color, sticker, or hint..."
           multiline
           value={description}
@@ -252,20 +249,20 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingTop: 46,
     paddingBottom: 40,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: "#F1F5F9",
   },
   heading: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontWeight: "800",
+    color: "#0F172A",
   },
   subHeading: {
     fontSize: 12,
-    color: '#64748B',
+    color: "#64748B",
     marginBottom: 14,
   },
   toggleRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
     marginBottom: 14,
   },
@@ -273,75 +270,69 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    alignItems: 'center',
+    borderColor: "#CBD5E1",
+    alignItems: "center",
   },
   toggleFoundActive: {
-    backgroundColor: '#15803D',
-    borderColor: '#15803D',
+    backgroundColor: "#15803D",
+    borderColor: "#15803D",
   },
   toggleLostActive: {
-    backgroundColor: '#B91C1C',
-    borderColor: '#B91C1C',
+    backgroundColor: "#B91C1C",
+    borderColor: "#B91C1C",
   },
   toggleText: {
-    fontWeight: '700',
-    color: '#334155',
+    fontWeight: "700",
+    color: "#334155",
     fontSize: 13,
   },
   toggleTextActive: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: "#FFFFFF",
     borderRadius: 14,
     padding: 16,
     elevation: 2,
   },
   label: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#334155',
+    fontWeight: "700",
+    color: "#334155",
     marginBottom: 6,
   },
   uploadBox: {
     borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#94A3B8',
+    borderStyle: "dashed",
+    borderColor: "#94A3B8",
     borderRadius: 10,
-    padding: 18,
-    alignItems: 'center',
+    padding: 20,
+    alignItems: "center",
     marginBottom: 14,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: "#F8FAFC",
   },
   pickBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: "#DBEAFE",
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: 8,
   },
   pickBtnText: {
-    color: '#1E40AF',
-    fontWeight: '700',
+    color: "#1E40AF",
+    fontWeight: "700",
     fontSize: 13,
-  },
-  sampleLink: {
-    marginTop: 10,
-    fontSize: 12,
-    color: '#64748B',
-    textDecorationLine: 'underline',
   },
   previewWrapper: {
     marginBottom: 14,
-    alignItems: 'center',
+    alignItems: "center",
   },
   previewImage: {
-    width: '100%',
+    width: "100%",
     height: 180,
     borderRadius: 10,
   },
@@ -349,22 +340,22 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   removeImgText: {
-    color: '#DC2626',
+    color: "#DC2626",
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: "#CBD5E1",
     borderRadius: 10,
     padding: 11,
     marginBottom: 14,
     fontSize: 14,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: "#F8FAFC",
   },
   chipWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 6,
     marginBottom: 14,
   },
@@ -372,32 +363,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: "#F1F5F9",
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: "#CBD5E1",
   },
   chipActive: {
-    backgroundColor: '#1E40AF',
-    borderColor: '#1E40AF',
+    backgroundColor: "#1E40AF",
+    borderColor: "#1E40AF",
   },
   chipText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#334155',
+    fontWeight: "600",
+    color: "#334155",
   },
   chipTextActive: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
   submitBtn: {
-    backgroundColor: '#1E40AF',
+    backgroundColor: "#1E40AF",
     paddingVertical: 14,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 6,
   },
   submitBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: "#FFFFFF",
+    fontWeight: "700",
     fontSize: 15,
   },
 });
