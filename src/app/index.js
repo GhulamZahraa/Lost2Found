@@ -1,14 +1,12 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Redirect } from 'expo-router';
+import { useApp } from '../context/AppContext';
 
-export default function Home() {
-  return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>Welcome to Mobile Application Development</Text>
-    </View>
-  );
+export default function Index() {
+  const { currentUser } = useApp();
+
+  if (!currentUser) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
+  return <Redirect href="/(tabs)" />;
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: "center", alignItems: "center", padding: 16 },
-  title: { fontSize: 22, fontWeight: "700", textAlign: "center" },
-});
